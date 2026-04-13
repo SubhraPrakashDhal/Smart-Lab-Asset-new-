@@ -1,0 +1,302 @@
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import { FaEdit, FaEye, FaEyeSlash, FaTrash } from "react-icons/fa";
+import { useTheme } from "../../../../theme/ThemeContext";
+
+const getFacultyName = (item) => item?.name || item?.fullName || "";
+const getFacultyDepartment = (item) =>
+  item?.department || item?.branch || "";
+
+const initialFormData = {
+  id: "",
+  name: "",
+  email: "",
+  department: "",
+  password: "",
+  labNo: "",
+  mobile: "",
+  products: "",
+  students: "",
+};
+
+const FacultyDataLive = () => {
+  const { isDark } = useTheme();
+  const [faculty, setFaculty] = useState([]);
+  const [search, setSearch] = useState("");
+  const [departmentFilter, setDepartmentFilter] = useState("all");
+  const [showModal, setShowModal] = useState(false);
+  const [isEdit, setIsEdit] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [formData, setFormData] = useState(initialFormData);
+
+  const fetchFaculty = async () => {
+    try {
+      const res = await axios.get("http://localhost:5000/users");
+      const facultyOnly = Array.isArray(res.data)
+        ? res.data.filter((user) => user.role === "faculty")
+        : [];
+
+      setFaculty(facultyOnly);
+    } catch (error) {
+      console.error("Fetch faculty failed:", error);
+      setFaculty([]);
+    }
+  };
+
+  useEffect(() => {
+    fetchFaculty();
+  }, []);
+
+  const handleChange = (e) => {
+    setFormData((prev) => ({
+      ...prev,
+      [e.target.name]: e.target.value,
+    }));
+  };
+
+  const buildFacultyPayload = () => {
+    const normalizedName = formData.name.trim();
+    const normalizedDepartment = formData.department.trim();
+
+    return {
+      ...formData,
+      name: normalizedName,
+      fullName: normalizedName,
+      department: normalizedDepartment,
+      branch: normalizedDepartment,
+      products: formData.products
+        ? formData.products
+            .split(",")
+            .map((product) => product.trim())
+            .filter(Boolean)
+        : [],
+      students: Number(formData.students) || 0,
+      role: "faculty",
+    };
+  };
+
+  const handleAddFaculty = async () => {
+    await axios.post("http://localhost:5000/users", buildFacultyPayload());
+    closeModal();
+    fetchFaculty();
+  };
+
+  const handleEdit = (item) => {
+    setFormData({
+      id: item.id || "",
+      name: getFacultyName(item),
+      email: item.email || "",
+      department: getFacultyDepartment(item),
+      password: item.password || "",
+      labNo: item.labNo || "",
+      mobile: item.mobile || "",
+      products: Array.isArray(item.products) ? item.products.join(", ") : "",
+      students:
+        item.students === undefined || item.students === null
+          ? ""
+          : String(item.students),
+    });
+
+    setIsEdit(true);
+    setShowModal(true);
+  };
+
+  const handleUpdate = async () => {
+    await axios.put(
+      `http://localhost:5000/users/${formData.id}`,
+      buildFacultyPayload()
+    );
+
+    closeModal();
+    fetchFaculty();
+  };
+
+  const handleDelete = async (id) => {
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this faculty?"
+    );
+
+    if (!confirmDelete) return;
+
+    await axios.delete(`http://localhost:5000/users/${id}`);
+    fetchFaculty();
+  };
+
+  const closeModal = () => {
+    setShowModal(false);
+    setIsEdit(false);
+    setShowPassword(false);
+    setFormData(initialFormData);
+  };
+
+  const departmentOptions = [
+    ...new Set(
+      faculty.map((item) => getFacultyDepartment(item)).filter(Boolean)
+    ),
+  ].sort((a, b) => a.localeCompare(b));
+
+  const filteredData = faculty.filter((item) => {
+    const facultyName = getFacultyName(item).toLowerCase();
+    const email = (item.email || "").toLowerCase();
+    const facultyDepartment = getFacultyDepartment(item);
+    const searchValue = search.trim().toLowerCase();
+
+    const matchesSearch =
+      !searchValue ||
+      facultyName.includes(searchValue) ||
+      email.includes(searchValue);
+
+    const matchesDepartment =
+      departmentFilter === "all" || facultyDepartment === departmentFilter;
+
+    return matchesSearch && matchesDepartment;
+  });
+
+  return (
+    <div className={`app-page min-h-screen w-full p-4 sm:p-6 ${isDark ? "text-white" : "text-gray-800"}`}>
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-2xl font-semibold">Faculty Data</h1>
+
+        <button
+          onClick={() => setShowModal(true)}
+          className="rounded-lg bg-purple-500 px-4 py-2 text-white"
+        >
+          + Add Faculty
+        </button>
+      </div>
+
+      <div className="mb-5 flex flex-col gap-3 md:flex-row">
+        <input
+          type="text"
+          value={search}
+          placeholder="Search faculty by name or email..."
+          className="app-input w-full rounded-lg px-4 py-2 md:w-[320px]"
+          onChange={(e) => setSearch(e.target.value)}
+        />
+
+        <select
+          value={departmentFilter}
+          onChange={(e) => setDepartmentFilter(e.target.value)}
+          className="app-input w-full rounded-lg px-4 py-2 md:w-[240px]"
+        >
+          <option value="all">All Departments</option>
+          {departmentOptions.map((department) => (
+            <option key={department} value={department}>
+              {department}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="app-card overflow-x-auto rounded-xl p-4">
+        <table className="w-full text-left">
+          <thead className="text-sm text-gray-400">
+            <tr>
+              <th>SL NO</th>
+              <th>NAME</th>
+              <th>EMAIL</th>
+              <th>DEPARTMENT</th>
+              <th>LAB</th>
+              <th>MOBILE</th>
+              <th>PRODUCTS</th>
+              <th>ACTIONS</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {filteredData.length > 0 ? (
+              filteredData.map((item, index) => (
+                <tr key={item.id} className="border-t border-gray-700 text-sm">
+                  <td>{index + 1}</td>
+                  <td>{getFacultyName(item) || "-"}</td>
+                  <td>{item.email || "-"}</td>
+                  <td>{getFacultyDepartment(item) || "-"}</td>
+                  <td>{item.labNo || "-"}</td>
+                  <td>{item.mobile || "-"}</td>
+                  <td>{item.products?.length || 0}</td>
+                  <td className="flex items-center gap-3 py-3">
+                    <button onClick={() => handleEdit(item)}>
+                      <FaEdit size={14} />
+                    </button>
+
+                    <button onClick={() => handleDelete(item.id)}>
+                      <FaTrash size={14} />
+                    </button>
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan="8" className="py-6 text-center text-sm text-gray-400">
+                  No faculty data found for the selected search or department.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {showModal && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black/50">
+          <div className="app-card w-full max-w-[400px] space-y-3 rounded-xl p-6">
+            <h2>{isEdit ? "Edit Faculty" : "Add Faculty"}</h2>
+
+            {[
+              "name",
+              "email",
+              "password",
+              "department",
+              "labNo",
+              "mobile",
+              "products",
+              "students",
+            ].map((key) =>
+              key === "password" ? (
+                <div key={key} className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    name={key}
+                    value={formData[key]}
+                    placeholder={key}
+                    onChange={handleChange}
+                    className="app-input w-full rounded p-2 pr-10"
+                  />
+
+                  <span
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-2.5 cursor-pointer text-gray-400"
+                  >
+                    {showPassword ? <FaEyeSlash /> : <FaEye />}
+                  </span>
+                </div>
+              ) : (
+                <input
+                  key={key}
+                  type="text"
+                  name={key}
+                  value={formData[key]}
+                  placeholder={key}
+                  onChange={handleChange}
+                  className="app-input w-full rounded p-2"
+                />
+              )
+            )}
+
+            <div className="flex justify-between">
+              <button onClick={closeModal}>Cancel</button>
+
+              <button
+                onClick={isEdit ? handleUpdate : handleAddFaculty}
+                className="rounded bg-purple-500 px-3 py-1"
+              >
+                {isEdit ? "Update" : "Add"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default FacultyDataLive;
