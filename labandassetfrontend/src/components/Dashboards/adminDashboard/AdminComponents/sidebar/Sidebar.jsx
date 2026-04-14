@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   FaChalkboardTeacher,
@@ -11,6 +11,13 @@ import {
 const Sidebar = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const avatarName = "AD";
+  const adminAvatarFallback = `https://ui-avatars.com/api/?name=${encodeURIComponent(
+    avatarName
+  )}&background=fff&size=128&font-size=0.6&bold=true`;
+  const [adminAvatarSrc, setAdminAvatarSrc] = useState(
+    "https://pixabay.com/images/download/daweid-icon-7797704_1920.png"
+  );
 
   const menu = [
     {
@@ -54,9 +61,10 @@ const Sidebar = () => {
       <div>
         <div className="mb-6 flex items-center gap-3">
           <img
-            src="https://i.pravatar.cc/40"
+            src={adminAvatarSrc}
             alt="admin"
-            className="h-11 w-11 rounded-full"
+            onError={() => setAdminAvatarSrc(adminAvatarFallback)}
+            className="h-11 w-11 rounded-full border border-gray-200 object-cover"
           />
           <div>
             <h3 className="text-sm font-semibold text-slate-900">Admin</h3>

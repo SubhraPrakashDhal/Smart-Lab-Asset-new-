@@ -10,7 +10,6 @@ const EquipmentsList = () => {
   const [faculty, setFaculty] = useState([]);
   const [requests, setRequests] = useState([]);
   const [currentStudent, setCurrentStudent] = useState(null);
-  const [requestQuantities, setRequestQuantities] = useState({});
   const [search, setSearch] = useState("");
   const [sendingRequestId, setSendingRequestId] = useState("");
 
@@ -34,12 +33,6 @@ const EquipmentsList = () => {
     setFaculty(facultyOnly);
     setRequests(Array.isArray(requestRes.data) ? requestRes.data : []);
     setCurrentStudent(loggedInStudent);
-    setRequestQuantities(
-      eqRes.data.reduce((acc, item) => {
-        acc[item.id] = "";
-        return acc;
-      }, {})
-    );
   };
 
   useEffect(() => {
@@ -73,30 +66,6 @@ const EquipmentsList = () => {
     );
   };
 
-  const handleQuantityChange = (equipmentId, available, value) => {
-    const digitsOnly = value.replace(/\D/g, "");
-
-    if (digitsOnly === "") {
-      setRequestQuantities((prev) => ({
-        ...prev,
-        [equipmentId]: "",
-      }));
-      return;
-    }
-
-    const nextQuantity = Number(digitsOnly);
-
-    if (nextQuantity > Number(available)) {
-      toast.error("Quantity exceeded available stock.");
-      return;
-    }
-
-    setRequestQuantities((prev) => ({
-      ...prev,
-      [equipmentId]: String(nextQuantity),
-    }));
-  };
-
   const handleRequest = async (item) => {
     if (!currentStudent) {
       toast.error("Student details not found. Please login again.");
@@ -118,12 +87,7 @@ const EquipmentsList = () => {
       return;
     }
 
-    const selectedQuantity = Number(requestQuantities[item.id] || 0);
-
-    if (!selectedQuantity || selectedQuantity < 1) {
-      toast.error("Please enter a valid quantity.");
-      return;
-    }
+    const selectedQuantity = 1;
 
     if (selectedQuantity > Number(item.available)) {
       toast.error("Requested quantity exceeds available stock.");
@@ -150,10 +114,6 @@ const EquipmentsList = () => {
       setSendingRequestId(item.id);
       await axios.post("http://localhost:5000/requests", requestPayload);
       setRequests((prev) => [requestPayload, ...prev]);
-      setRequestQuantities((prev) => ({
-        ...prev,
-        [item.id]: "",
-      }));
 
       toast.success("Request sent successfully!", {
         position: "top-right",
@@ -190,7 +150,6 @@ const EquipmentsList = () => {
 
         {filteredData.map((item) => {
           const fac = getFacultyById(item.facultyId);
-          const selectedQuantity = requestQuantities[item.id] || "";
           const alreadyRequested = hasPendingRequest(item.id);
           const isUnavailable = Number(item.available) <= 0;
           const isSending = sendingRequestId === item.id;
@@ -254,12 +213,9 @@ const EquipmentsList = () => {
                 </label>
                 <input
                   type="text"
-                  inputMode="numeric"
-                  value={selectedQuantity}
-                  onChange={(e) =>
-                    handleQuantityChange(item.id, item.available, e.target.value)
-                  }
-                  disabled={!currentStudent || alreadyRequested || isSending || isUnavailable}
+                  value="1"
+                  readOnly
+                  disabled
                   className="app-input h-10 w-full rounded-lg px-3 text-sm outline-none focus:ring-2 focus:ring-purple-300 disabled:opacity-70"
                 />
               </div>

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { FaEdit, FaEye, FaEyeSlash, FaTrash } from "react-icons/fa";
+import { toast } from "react-toastify";
 import { useTheme } from "../../../../theme/ThemeContext";
 
 const getFacultyName = (item) => item?.name || item?.fullName || "";
@@ -15,13 +16,13 @@ const initialFormData = {
   password: "",
   labNo: "",
   mobile: "",
-  products: "",
-  students: "",
 };
 
 const FacultyDataLive = () => {
   const { isDark } = useTheme();
+  const [allUsers, setAllUsers] = useState([]);
   const [faculty, setFaculty] = useState([]);
+  const [equipmentCountByFaculty, setEquipmentCountByFaculty] = useState({});
   const [search, setSearch] = useState("");
   const [departmentFilter, setDepartmentFilter] = useState("all");
   const [showModal, setShowModal] = useState(false);
@@ -31,15 +32,33 @@ const FacultyDataLive = () => {
 
   const fetchFaculty = async () => {
     try {
-      const res = await axios.get("http://localhost:5000/users");
-      const facultyOnly = Array.isArray(res.data)
-        ? res.data.filter((user) => user.role === "faculty")
-        : [];
+      const [usersRes, equipmentsRes] = await Promise.all([
+        axios.get("http://localhost:5000/users"),
+        axios.get("http://localhost:5000/equipments"),
+      ]);
 
+      const facultyOnly = Array.isArray(usersRes.data)
+        ? usersRes.data.filter((user) => user.role === "faculty")
+        : [];
+      const allUsersList = Array.isArray(usersRes.data) ? usersRes.data : [];
+      const nextEquipmentCountByFaculty = Array.isArray(equipmentsRes.data)
+        ? equipmentsRes.data.reduce((acc, equipment) => {
+            if (equipment?.facultyId) {
+              acc[equipment.facultyId] = (acc[equipment.facultyId] || 0) + 1;
+            }
+
+            return acc;
+          }, {})
+        : {};
+
+      setAllUsers(allUsersList);
       setFaculty(facultyOnly);
+      setEquipmentCountByFaculty(nextEquipmentCountByFaculty);
     } catch (error) {
       console.error("Fetch faculty failed:", error);
+      setAllUsers([]);
       setFaculty([]);
+      setEquipmentCountByFaculty({});
     }
   };
 
@@ -56,29 +75,84 @@ const FacultyDataLive = () => {
 
   const buildFacultyPayload = () => {
     const normalizedName = formData.name.trim();
+    const normalizedEmail = formData.email.trim().toLowerCase();
     const normalizedDepartment = formData.department.trim();
+    const normalizedLabNo = formData.labNo.trim();
+    const normalizedMobile = formData.mobile.replace(/\D/g, "");
+    const normalizedPassword = formData.password.trim();
 
     return {
       ...formData,
       name: normalizedName,
       fullName: normalizedName,
+      email: normalizedEmail,
       department: normalizedDepartment,
       branch: normalizedDepartment,
-      products: formData.products
-        ? formData.products
-            .split(",")
-            .map((product) => product.trim())
-            .filter(Boolean)
-        : [],
-      students: Number(formData.students) || 0,
+      labNo: normalizedLabNo,
+      mobile: normalizedMobile,
+      password: normalizedPassword,
       role: "faculty",
     };
   };
 
+  const validateFacultyForm = () => {
+    const normalizedName = formData.name.trim();
+    const normalizedEmail = formData.email.trim().toLowerCase();
+    const normalizedDepartment = formData.department.trim();
+    const normalizedLabNo = formData.labNo.trim();
+    const normalizedMobile = formData.mobile.replace(/\D/g, "");
+    const normalizedPassword = formData.password.trim();
+
+    if (
+      !normalizedName ||
+      !normalizedEmail ||
+      !normalizedDepartment ||
+      !normalizedLabNo ||
+      !normalizedMobile ||
+      !normalizedPassword
+    ) {
+      toast.error("Fill all faculty fields before saving.");
+      return false;
+    }
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailPattern.test(normalizedEmail)) {
+      toast.error("Enter a valid email address.");
+      return false;
+    }
+
+    if (!/^\d{10}$/.test(normalizedMobile)) {
+      toast.error("Mobile number must be exactly 10 digits.");
+      return false;
+    }
+
+    if (!/^[6-9]/.test(normalizedMobile)) {
+      toast.error("Mobile number must start with 6, 7, 8, or 9.");
+      return false;
+    }
+
+    const emailExists = allUsers.some(
+      (user) =>
+        String(user.email || "").toLowerCase() === normalizedEmail &&
+        user.id !== formData.id
+    );
+
+    if (emailExists) {
+      toast.error("This email is already used by another user.");
+      return false;
+    }
+
+    return true;
+  };
+
   const handleAddFaculty = async () => {
+    if (!validateFacultyForm()) return;
+
     await axios.post("http://localhost:5000/users", buildFacultyPayload());
     closeModal();
     fetchFaculty();
+    toast.success("Faculty added successfully.");
   };
 
   const handleEdit = (item) => {
@@ -90,11 +164,6 @@ const FacultyDataLive = () => {
       password: item.password || "",
       labNo: item.labNo || "",
       mobile: item.mobile || "",
-      products: Array.isArray(item.products) ? item.products.join(", ") : "",
-      students:
-        item.students === undefined || item.students === null
-          ? ""
-          : String(item.students),
     });
 
     setIsEdit(true);
@@ -102,6 +171,8 @@ const FacultyDataLive = () => {
   };
 
   const handleUpdate = async () => {
+    if (!validateFacultyForm()) return;
+
     await axios.put(
       `http://localhost:5000/users/${formData.id}`,
       buildFacultyPayload()
@@ -109,6 +180,7 @@ const FacultyDataLive = () => {
 
     closeModal();
     fetchFaculty();
+    toast.success("Faculty updated successfully.");
   };
 
   const handleDelete = async (id) => {
@@ -127,6 +199,13 @@ const FacultyDataLive = () => {
     setIsEdit(false);
     setShowPassword(false);
     setFormData(initialFormData);
+  };
+
+  const openAddModal = () => {
+    setFormData(initialFormData);
+    setShowPassword(false);
+    setIsEdit(false);
+    setShowModal(true);
   };
 
   const departmentOptions = [
@@ -152,13 +231,15 @@ const FacultyDataLive = () => {
     return matchesSearch && matchesDepartment;
   });
 
+  const getEquipmentCount = (facultyId) => equipmentCountByFaculty[facultyId] || 0;
+
   return (
     <div className={`app-page min-h-screen w-full p-4 sm:p-6 ${isDark ? "text-white" : "text-gray-800"}`}>
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-semibold">Faculty Data</h1>
 
         <button
-          onClick={() => setShowModal(true)}
+          onClick={openAddModal}
           className="rounded-lg bg-purple-500 px-4 py-2 text-white"
         >
           + Add Faculty
@@ -213,7 +294,7 @@ const FacultyDataLive = () => {
                   <td>{getFacultyDepartment(item) || "-"}</td>
                   <td>{item.labNo || "-"}</td>
                   <td>{item.mobile || "-"}</td>
-                  <td>{item.products?.length || 0}</td>
+                  <td>{getEquipmentCount(item.id)}</td>
                   <td className="flex items-center gap-3 py-3">
                     <button onClick={() => handleEdit(item)}>
                       <FaEdit size={14} />
@@ -248,8 +329,6 @@ const FacultyDataLive = () => {
               "department",
               "labNo",
               "mobile",
-              "products",
-              "students",
             ].map((key) =>
               key === "password" ? (
                 <div key={key} className="relative">
@@ -272,11 +351,19 @@ const FacultyDataLive = () => {
               ) : (
                 <input
                   key={key}
-                  type="text"
+                  type={key === "email" ? "email" : "text"}
                   name={key}
                   value={formData[key]}
                   placeholder={key}
-                  onChange={handleChange}
+                  onChange={
+                    key === "mobile"
+                      ? (e) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            mobile: e.target.value.replace(/\D/g, "").slice(0, 10),
+                          }))
+                      : handleChange
+                  }
                   className="app-input w-full rounded p-2"
                 />
               )

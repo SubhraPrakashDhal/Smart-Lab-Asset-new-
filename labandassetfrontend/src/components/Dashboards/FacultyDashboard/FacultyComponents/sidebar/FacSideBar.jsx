@@ -116,7 +116,7 @@ const FacSideBar = () => {
         {/* PROFILE CENTER */}
         <div className="flex flex-col items-center mb-6">
           <img
-            src={currentUser ? `https://ui-avatars.com/api/?name=${encodeURIComponent(avatarName)}&background=skyblue&color=fff&size=128&font-size=0.6&bold=true` : "https://i.pravatar.cc/80"}
+            src={currentUser ? `https://ui-avatars.com/api/?name=${encodeURIComponent(avatarName)}&background=skyblue&color=fff&size=128&font-size=0.6&bold=true` : "https://pixabay.com/images/download/daweid-icon-7797704_1920.png"}
             alt={facultyDisplayName}
             className="h-20 w-20 rounded-full border-4 border-sky-300 shadow-md"
           />

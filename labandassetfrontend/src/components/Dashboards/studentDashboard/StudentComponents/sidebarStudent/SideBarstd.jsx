@@ -38,7 +38,6 @@ const SideBarstd = () => {
     { name: "Dashboard", icon: <FaTachometerAlt />, path: "/student-dashboard", exact: true },
     { name: "Equipments", icon: <FaBook />, path: "/student-dashboard/equipments" },
     { name: "Requests", icon: <FaClipboardList />, path: "/student-dashboard/requests" },
-    { name: "optional", icon: <FaCalendarAlt />, path: "/student-dashboard/calendar" },
     { name: "Settings", icon: <FaCog />, path: "/student-dashboard/settings" },
   ];
 
