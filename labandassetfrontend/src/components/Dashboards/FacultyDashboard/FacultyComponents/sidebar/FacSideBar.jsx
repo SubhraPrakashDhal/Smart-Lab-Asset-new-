@@ -9,10 +9,13 @@ import {
   FaSignOutAlt,
 } from "react-icons/fa";
 import { IoIosBasket } from "react-icons/io";
+import { useTheme } from "../../../../../theme/ThemeContext";
+import { clearAuthSession } from "../../../../../utils/auth";
 
-const FacSideBar = () => {
+const FacSideBar = ({ onNavigate }) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { isDark } = useTheme();
   const [currentUser, setCurrentUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [facultyId, setFacultyId] = useState("");
@@ -79,8 +82,9 @@ const FacSideBar = () => {
   }, [facultyId]);
 
   const logout = () => {
-    localStorage.removeItem("token");
+    clearAuthSession();
     navigate("/");
+    onNavigate?.();
   };
 
   const menu = [
@@ -104,7 +108,11 @@ const FacSideBar = () => {
   const avatarName = currentUser?.name || currentUser?.fullName || "F";
 
   return (
-    <div className="fixed left-0 top-0 z-40 flex h-screen w-[280px] flex-col justify-between border-r border-gray-100 bg-white p-4 shadow-lg">
+    <div
+      className={`app-sidebar flex h-full min-h-screen w-[280px] flex-col justify-between border-r p-4 shadow-lg lg:shadow-none ${
+        isDark ? "text-white" : "text-slate-900"
+      }`}
+    >
 
       {/* TOP */}
       <div>
@@ -136,14 +144,20 @@ const FacSideBar = () => {
         {/* MENU */}
         <div className="space-y-2">
           {menu.map((item, index) => (
-            <div
+            <button
+              type="button"
               key={index}
               onClick={() => {
                 navigate(item.path);
+                onNavigate?.();
               }}
-              className={`flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer transition-all duration-200 ${
+              className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-all duration-200 ${
                 isActivePath(item)
-                  ? "bg-sky-100 text-sky-700 shadow-sm"
+                  ? isDark
+                    ? "bg-sky-500/15 text-sky-100 shadow-sm"
+                    : "bg-sky-100 text-sky-700 shadow-sm"
+                  : isDark
+                  ? "text-slate-300 hover:bg-white/5 hover:text-sky-100"
                   : "text-gray-600 hover:bg-sky-100 hover:text-sky-600"
               }`}
             >
@@ -154,7 +168,7 @@ const FacSideBar = () => {
                   {pendingRequestCount}
                 </span>
               ) : null}
-            </div>
+            </button>
           ))}
         </div>
       </div>

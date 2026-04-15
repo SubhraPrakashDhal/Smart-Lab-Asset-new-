@@ -232,6 +232,8 @@ const FacultyDataLive = () => {
   });
 
   const getEquipmentCount = (facultyId) => equipmentCountByFaculty[facultyId] || 0;
+  const modalOverlayClass =
+    "fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-sm";
 
   return (
     <div className={`app-page min-h-screen w-full p-4 sm:p-6 ${isDark ? "text-white" : "text-gray-800"}`}>
@@ -269,56 +271,110 @@ const FacultyDataLive = () => {
         </select>
       </div>
 
-      <div className="app-card overflow-x-auto rounded-xl p-4">
-        <table className="w-full text-left">
-          <thead className="text-sm text-gray-400">
-            <tr>
-              <th>SL NO</th>
-              <th>NAME</th>
-              <th>EMAIL</th>
-              <th>DEPARTMENT</th>
-              <th>LAB</th>
-              <th>MOBILE</th>
-              <th>PRODUCTS</th>
-              <th>ACTIONS</th>
-            </tr>
-          </thead>
+      <div className="space-y-4 lg:hidden">
+        {filteredData.length > 0 ? (
+          filteredData.map((item) => (
+            <div key={item.id} className="app-card rounded-2xl p-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-semibold">
+                    {getFacultyName(item) || "-"}
+                  </h2>
+                  <p className="mt-1 text-sm text-gray-500">{item.email || "-"}</p>
+                </div>
+                <span className="rounded-full bg-purple-100 px-3 py-1 text-xs font-semibold text-purple-700">
+                  {getEquipmentCount(item.id)} products
+                </span>
+              </div>
 
-          <tbody>
-            {filteredData.length > 0 ? (
-              filteredData.map((item, index) => (
-                <tr key={item.id} className="border-t border-gray-700 text-sm">
-                  <td>{index + 1}</td>
-                  <td>{getFacultyName(item) || "-"}</td>
-                  <td>{item.email || "-"}</td>
-                  <td>{getFacultyDepartment(item) || "-"}</td>
-                  <td>{item.labNo || "-"}</td>
-                  <td>{item.mobile || "-"}</td>
-                  <td>{getEquipmentCount(item.id)}</td>
-                  <td className="flex items-center gap-3 py-3">
-                    <button onClick={() => handleEdit(item)}>
-                      <FaEdit size={14} />
-                    </button>
+              <div className="mt-4 grid gap-2 text-sm text-gray-500">
+                <p>Department: {getFacultyDepartment(item) || "-"}</p>
+                <p>Lab: {item.labNo || "-"}</p>
+                <p>Mobile: {item.mobile || "-"}</p>
+              </div>
 
-                    <button onClick={() => handleDelete(item.id)}>
-                      <FaTrash size={14} />
-                    </button>
+              <div className="mt-4 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => handleEdit(item)}
+                  className="inline-flex items-center gap-2 rounded-xl bg-sky-50 px-4 py-2 text-sm font-medium text-sky-700 transition hover:bg-sky-100"
+                >
+                  <FaEdit size={14} />
+                  Edit
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleDelete(item.id)}
+                  className="inline-flex items-center gap-2 rounded-xl bg-red-50 px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-100"
+                >
+                  <FaTrash size={14} />
+                  Delete
+                </button>
+              </div>
+            </div>
+          ))
+        ) : (
+          <div className="app-card rounded-2xl px-4 py-6 text-center text-sm text-gray-400">
+            No faculty data found for the selected search or department.
+          </div>
+        )}
+      </div>
+
+      <div className="hidden lg:block">
+        <div className="app-card overflow-x-auto rounded-xl p-4">
+          <table className="min-w-[900px] w-full text-left">
+            <thead className="text-sm text-gray-400">
+              <tr>
+                <th>SL NO</th>
+                <th>NAME</th>
+                <th>EMAIL</th>
+                <th>DEPARTMENT</th>
+                <th>LAB</th>
+                <th>MOBILE</th>
+                <th>PRODUCTS</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {filteredData.length > 0 ? (
+                filteredData.map((item, index) => (
+                  <tr key={item.id} className="border-t border-gray-700 text-sm">
+                    <td>{index + 1}</td>
+                    <td>{getFacultyName(item) || "-"}</td>
+                    <td>{item.email || "-"}</td>
+                    <td>{getFacultyDepartment(item) || "-"}</td>
+                    <td>{item.labNo || "-"}</td>
+                    <td>{item.mobile || "-"}</td>
+                    <td>{getEquipmentCount(item.id)}</td>
+                    <td className="py-3">
+                      <div className="flex items-center gap-3">
+                        <button onClick={() => handleEdit(item)}>
+                          <FaEdit size={14} />
+                        </button>
+
+                        <button onClick={() => handleDelete(item.id)}>
+                          <FaTrash size={14} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan="8" className="py-6 text-center text-sm text-gray-400">
+                    No faculty data found for the selected search or department.
                   </td>
                 </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan="8" className="py-6 text-center text-sm text-gray-400">
-                  No faculty data found for the selected search or department.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {showModal && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black/50">
+        <div className={modalOverlayClass}>
           <div className="app-card w-full max-w-[400px] space-y-3 rounded-xl p-6">
             <h2>{isEdit ? "Edit Faculty" : "Add Faculty"}</h2>
 

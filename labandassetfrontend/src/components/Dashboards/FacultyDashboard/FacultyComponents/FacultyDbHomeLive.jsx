@@ -39,6 +39,7 @@ const FacultyDbHomeLive = () => {
   const [equipments, setEquipments] = useState([]);
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [isCompactLayout, setIsCompactLayout] = useState(false);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -102,6 +103,29 @@ const FacultyDbHomeLive = () => {
       clearInterval(intervalId);
     };
   }, [facultyId]);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 767px)");
+    const syncLayout = (event) => {
+      setIsCompactLayout(event.matches);
+    };
+
+    syncLayout(mediaQuery);
+
+    if (mediaQuery.addEventListener) {
+      mediaQuery.addEventListener("change", syncLayout);
+    } else {
+      mediaQuery.addListener(syncLayout);
+    }
+
+    return () => {
+      if (mediaQuery.removeEventListener) {
+        mediaQuery.removeEventListener("change", syncLayout);
+      } else {
+        mediaQuery.removeListener(syncLayout);
+      }
+    };
+  }, []);
 
   const studentCount = users.filter((user) => user.role === "student").length;
   const myAssetsCount = equipments.length;
@@ -197,16 +221,37 @@ const FacultyDbHomeLive = () => {
 
   const barOptions = {
     responsive: true,
+    maintainAspectRatio: false,
+    indexAxis: isCompactLayout ? "y" : "x",
     plugins: {
       legend: {
         display: false,
       },
     },
     scales: {
+      x: {
+        ticks: {
+          color: isDark ? "#cbd5e1" : "#475569",
+          precision: 0,
+        },
+        grid: {
+          display: isCompactLayout,
+          color: isDark
+            ? "rgba(148, 163, 184, 0.15)"
+            : "rgba(148, 163, 184, 0.18)",
+        },
+      },
       y: {
         beginAtZero: true,
         ticks: {
+          color: isDark ? "#cbd5e1" : "#475569",
           precision: 0,
+        },
+        grid: {
+          display: !isCompactLayout,
+          color: isDark
+            ? "rgba(148, 163, 184, 0.15)"
+            : "rgba(148, 163, 184, 0.18)",
         },
       },
     },
@@ -218,10 +263,26 @@ const FacultyDbHomeLive = () => {
       {
         data: [currentTakenCount, returnedCount, damagedRequestCount],
         backgroundColor: ["#0ea5e9", "#22c55e", "#ef4444"],
-        borderColor: "#ffffff",
+        borderColor: isDark ? "#0f172a" : "#ffffff",
         borderWidth: 2,
       },
     ],
+  };
+
+  const pieOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    cutout: "60%",
+    plugins: {
+      legend: {
+        position: "bottom",
+        labels: {
+          color: isDark ? "#e2e8f0" : "#475569",
+          padding: 18,
+          usePointStyle: true,
+        },
+      },
+    },
   };
 
   const recentActivity = [...requests]
@@ -249,7 +310,7 @@ const FacultyDbHomeLive = () => {
   return (
     <div className={`app-page min-h-screen p-4 sm:p-6 ${isDark ? "text-white" : "text-gray-800"}`}>
       <div className="mb-6">
-        <h1 className="text-3xl font-bold text-sky-700">Faculty Dashboard</h1>
+        <h1 className="text-2xl font-bold text-sky-700 sm:text-3xl">Faculty Dashboard</h1>
         <p className="text-gray-500">
           Welcome back! Manage your lab and track equipment usage.
         </p>
@@ -281,14 +342,18 @@ const FacultyDbHomeLive = () => {
           <h2 className="mb-4 text-lg font-semibold text-sky-700">
             Top Equipments Taken By Students
           </h2>
-          <Bar data={barData} options={barOptions} />
+          <div className="h-[320px] sm:h-[360px]">
+            <Bar data={barData} options={barOptions} />
+          </div>
         </div>
 
         <div className="app-card rounded-2xl p-5">
           <h2 className="mb-4 text-lg font-semibold text-sky-700">
             Taken, Returned and Damaged
           </h2>
-          <Doughnut data={pieData} />
+          <div className="h-[320px] sm:h-[360px]">
+            <Doughnut data={pieData} options={pieOptions} />
+          </div>
         </div>
       </div>
 

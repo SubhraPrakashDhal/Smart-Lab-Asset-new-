@@ -1,10 +1,28 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { FaBars } from "react-icons/fa";
+import { useLocation } from "react-router-dom";
 import { useTheme } from "../../../theme/ThemeContext";
 
 const DashboardShell = ({ SidebarComponent, title, children }) => {
   const { isDark } = useTheme();
+  const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  useEffect(() => {
+    setSidebarOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+
+    if (sidebarOpen) {
+      document.body.style.overflow = "hidden";
+    }
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [sidebarOpen]);
 
   return (
     <div
@@ -21,7 +39,7 @@ const DashboardShell = ({ SidebarComponent, title, children }) => {
         />
 
         <div
-          className={`fixed inset-y-0 left-0 z-50 w-[280px] transform transition-transform duration-300 lg:static lg:translate-x-0 ${
+          className={`fixed inset-y-0 left-0 z-50 w-[280px] transform transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
             sidebarOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >
@@ -39,6 +57,7 @@ const DashboardShell = ({ SidebarComponent, title, children }) => {
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
+              aria-label="Open sidebar"
               className={`inline-flex h-11 w-11 items-center justify-center rounded-2xl ${
                 isDark ? "bg-white/10 text-white" : "bg-slate-100 text-slate-700"
               }`}

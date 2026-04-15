@@ -1,15 +1,13 @@
 import React from "react";
 import { Outlet } from "react-router-dom";
 import Sidebar from "./AdminComponents/sidebar/Sidebar";
+import DashboardShell from "../shared/DashboardShell";
 
 const AdminDashboard = () => {
   return (
-    <div className="flex min-h-screen bg-slate-100">
-      <Sidebar />
-      <div className="ml-[280px] min-h-screen flex-1 overflow-x-auto p-4 md:p-6">
+    <DashboardShell SidebarComponent={Sidebar} title="Admin Dashboard">
         <Outlet />
-      </div>
-    </div>
+    </DashboardShell>
   );
 };
 

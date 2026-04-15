@@ -231,6 +231,8 @@ const FacultyEquipmentsPage = () => {
   const filtered = equipments.filter((item) =>
     item.name?.toLowerCase().includes(search.toLowerCase())
   );
+  const modalOverlayClass =
+    "fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-sm";
 
   return (
     <div className={`app-page min-h-screen p-4 sm:p-6 ${isDark ? "text-white" : "text-gray-800"}`}>
@@ -276,81 +278,154 @@ const FacultyEquipmentsPage = () => {
         </button>
       </div>
 
-      <div className="app-card rounded-xl p-4">
-        <table className="w-full text-left">
-          <thead className="text-gray-500 text-sm">
-            <tr>
-              <th>SL NO</th>
-              <th>IMAGE</th>
-              <th>NAME</th>
-              <th>TOTAL</th>
-              <th>AVAILABLE</th>
-              <th>TAKEN</th>
-              <th>QR</th>
-              <th>ACTIONS</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {filtered.map((item, i) => (
-              <tr key={item.id} className="border-t text-sm">
-                <td>{i + 1}</td>
-
-                <td>
-                  {(item.image || item.imageLink) && (
-                    <div className="flex pt-2">
-                      <img
-                        src={item.image || item.imageLink}
-                        alt={item.name}
-                        className="w-[80px] h-[80px] object-center rounded-lg border"
-                      />
-                    </div>
-                  )}
-                </td>
-
-                <td>{item.name}</td>
-                <td>{item.total}</td>
-                <td>{item.available}</td>
-                <td>{item.taken}</td>
-
-                <td>
-                  <div
-                    onClick={() => handleOpenQR(item)}
-                    className="cursor-pointer hover:scale-105 transition"
-                  >
-                    <img
-                      src={`https://api.qrserver.com/v1/create-qr-code/?size=40x40&data=equipment-${item.id}`}
-                      alt="QR"
-                      className="border rounded"
-                    />
+      <div className="space-y-4 lg:hidden">
+        {filtered.length > 0 ? (
+          filtered.map((item) => (
+            <div key={item.id} className="app-card rounded-2xl p-4">
+              <div className="flex items-start gap-4">
+                {(item.image || item.imageLink) ? (
+                  <img
+                    src={item.image || item.imageLink}
+                    alt={item.name}
+                    className="h-20 w-20 rounded-xl border object-cover"
+                  />
+                ) : (
+                  <div className="flex h-20 w-20 items-center justify-center rounded-xl border border-dashed text-xs text-gray-400">
+                    No image
                   </div>
-                </td>
+                )}
 
-                <td className="text-lg">
-                  <div className="flex gap-4 pl-4">
-                    <button
-                      onClick={() => handleEdit(item)}
-                      className="hover:text-sky-600"
-                    >
-                      <FaEdit />
-                    </button>
-
-                    <button
-                      onClick={() => handleDelete(item.id)}
-                      className="hover:text-red-500"
-                    >
-                      <FaTrash />
-                    </button>
+                <div className="min-w-0 flex-1">
+                  <h2 className="text-lg font-semibold text-sky-700">{item.name}</h2>
+                  <div className="mt-2 grid gap-1 text-sm text-gray-500">
+                    <p>Total: {item.total}</p>
+                    <p>Available: {item.available}</p>
+                    <p>Taken: {item.taken}</p>
                   </div>
-                </td>
+                </div>
+              </div>
+
+              <div className="mt-4 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => handleOpenQR(item)}
+                  className="inline-flex items-center gap-2 rounded-xl bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-200"
+                >
+                  View QR
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleEdit(item)}
+                  className="inline-flex items-center gap-2 rounded-xl bg-sky-50 px-4 py-2 text-sm font-medium text-sky-700 transition hover:bg-sky-100"
+                >
+                  <FaEdit />
+                  Edit
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleDelete(item.id)}
+                  className="inline-flex items-center gap-2 rounded-xl bg-red-50 px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-100"
+                >
+                  <FaTrash />
+                  Delete
+                </button>
+              </div>
+            </div>
+          ))
+        ) : (
+          <div className="app-card rounded-2xl px-4 py-6 text-center text-sm text-gray-400">
+            No equipments match your current search.
+          </div>
+        )}
+      </div>
+
+      <div className="hidden lg:block">
+        <div className="app-card overflow-x-auto rounded-xl p-4">
+          <table className="min-w-[980px] w-full text-left">
+            <thead className="text-gray-500 text-sm">
+              <tr>
+                <th>SL NO</th>
+                <th>IMAGE</th>
+                <th>NAME</th>
+                <th>TOTAL</th>
+                <th>AVAILABLE</th>
+                <th>TAKEN</th>
+                <th>QR</th>
+                <th>ACTIONS</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+
+            <tbody>
+              {filtered.length > 0 ? (
+                filtered.map((item, i) => (
+                  <tr key={item.id} className="border-t text-sm">
+                    <td>{i + 1}</td>
+
+                    <td>
+                      {(item.image || item.imageLink) && (
+                        <div className="flex pt-2">
+                          <img
+                            src={item.image || item.imageLink}
+                            alt={item.name}
+                            className="h-[80px] w-[80px] rounded-lg border object-center"
+                          />
+                        </div>
+                      )}
+                    </td>
+
+                    <td>{item.name}</td>
+                    <td>{item.total}</td>
+                    <td>{item.available}</td>
+                    <td>{item.taken}</td>
+
+                    <td>
+                      <div
+                        onClick={() => handleOpenQR(item)}
+                        className="cursor-pointer transition hover:scale-105"
+                      >
+                        <img
+                          src={`https://api.qrserver.com/v1/create-qr-code/?size=40x40&data=equipment-${item.id}`}
+                          alt="QR"
+                          className="rounded border"
+                        />
+                      </div>
+                    </td>
+
+                    <td className="text-lg">
+                      <div className="flex gap-4 pl-4">
+                        <button
+                          onClick={() => handleEdit(item)}
+                          className="hover:text-sky-600"
+                        >
+                          <FaEdit />
+                        </button>
+
+                        <button
+                          onClick={() => handleDelete(item.id)}
+                          className="hover:text-red-500"
+                        >
+                          <FaTrash />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan="8" className="py-6 text-center text-sm text-gray-400">
+                    No equipments match your current search.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {showModal && (
-        <div className="fixed inset-0 bg-black/40 flex justify-center items-center">
+        <div className={modalOverlayClass}>
           <div className="app-card w-full max-w-[420px] space-y-3 rounded-xl p-6">
             <h2 className="text-sky-700 font-semibold">
               {isEdit ? "Update Equipment" : "Add Equipment"}
@@ -402,8 +477,8 @@ const FacultyEquipmentsPage = () => {
       )}
 
       {showQRModal && (
-        <div className="fixed inset-0 bg-black/40 flex justify-center items-center">
-          <div className="app-card w-full max-w-[300px] h-[300px] rounded-lg text-center">
+        <div className={modalOverlayClass}>
+          <div className="app-card h-[300px] w-full max-w-[300px] rounded-lg text-center">
             <div className="w-full flex justify-end">
               <button
                 onClick={() => setShowQRModal(false)}

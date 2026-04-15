@@ -257,7 +257,7 @@ const FacultyStudents = () => {
     : [];
 
   const modalOverlayClass =
-    "fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-sm lg:left-[280px]";
+    "fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-sm";
 
 return (
   <div className={`app-page min-h-screen w-full p-4 sm:p-6 ${isDark ? "text-white" : "text-gray-800"}`}>
@@ -284,68 +284,145 @@ return (
     />
 
     {/* TABLE */}
-    <div className="app-card overflow-x-auto rounded-xl p-4">
-      <table className="w-full text-left">
-        <thead className="text-gray-500 text-sm">
-          <tr>
-            <th>SL NO</th>
-            <th>NAME</th>
-            <th>DEPARTMENT</th>
-            <th>MOBILE</th>
-            <th>EMAIL</th>
-            <th>TAKEN</th>
-            <th>RETURNED</th>
-            <th>BROKEN</th>
-            <th>WITH STUDENT</th>
-            <th>ACTIONS</th>
-          </tr>
-        </thead>
+    <div className="space-y-4 lg:hidden">
+      {filteredData.length > 0 ? (
+        filteredData.map((item) => {
+          const stats = getStudentStats(item.id);
 
-        <tbody>
-          {filteredData.map((item, index) => {
-            const stats = getStudentStats(item.id);
+          return (
+            <div key={item.id} className="app-card rounded-2xl p-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-semibold text-sky-700">
+                    {item.fullName}
+                  </h2>
+                  <p className="mt-1 text-sm text-gray-500">{item.email}</p>
+                </div>
+                <span className="rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold text-sky-700">
+                  {item.branch}
+                </span>
+              </div>
 
-            return (
-              <tr key={item.id} className="border-t border-gray-200 text-sm">
-                <td>{index + 1}</td>
-                <td>{item.fullName}</td>
-                <td>{item.branch}</td>
-                <td>{item.mobile}</td>
-                <td>{item.email}</td>
-                <td>{stats.taken}</td>
-                <td>{stats.returned}</td>
-                <td>{stats.broken}</td>
-                <td>{stats.withStudent}</td>
+              <div className="mt-4 grid gap-2 text-sm text-gray-500">
+                <p>Mobile: {item.mobile}</p>
+                <p>
+                  Taken: {stats.taken} | Returned: {stats.returned}
+                </p>
+                <p>
+                  Broken: {stats.broken} | With Student: {stats.withStudent}
+                </p>
+              </div>
 
-                <td className="py-3">
-                  <div className="flex items-center gap-3 whitespace-nowrap text-gray-600">
-                    <button
-                      onClick={() => handleEdit(item)}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full transition hover:bg-sky-50 hover:text-sky-600"
-                    >
-                      <FaEdit />
-                    </button>
+              <div className="mt-4 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => handleEdit(item)}
+                  className="inline-flex items-center gap-2 rounded-xl bg-sky-50 px-4 py-2 text-sm font-medium text-sky-700 transition hover:bg-sky-100"
+                >
+                  <FaEdit />
+                  Edit
+                </button>
 
-                    <button
-                      onClick={() => handleDelete(item.id)}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full transition hover:bg-red-50 hover:text-red-500"
-                    >
-                      <FaTrash />
-                    </button>
+                <button
+                  type="button"
+                  onClick={() => handleDelete(item.id)}
+                  className="inline-flex items-center gap-2 rounded-xl bg-red-50 px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-100"
+                >
+                  <FaTrash />
+                  Delete
+                </button>
 
-                    <button
-                      onClick={() => handleView(item)}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full transition hover:bg-sky-50 hover:text-sky-600"
-                    >
-                      <FaEye />
-                    </button>
-                  </div>
+                <button
+                  type="button"
+                  onClick={() => handleView(item)}
+                  className="inline-flex items-center gap-2 rounded-xl bg-sky-50 px-4 py-2 text-sm font-medium text-sky-700 transition hover:bg-sky-100"
+                >
+                  <FaEye />
+                  View
+                </button>
+              </div>
+            </div>
+          );
+        })
+      ) : (
+        <div className="app-card rounded-2xl px-4 py-6 text-center text-sm text-gray-400">
+          No students match your current search.
+        </div>
+      )}
+    </div>
+
+    <div className="hidden lg:block">
+      <div className="app-card overflow-x-auto rounded-xl p-4">
+        <table className="min-w-[1080px] w-full text-left">
+          <thead className="text-gray-500 text-sm">
+            <tr>
+              <th>SL NO</th>
+              <th>NAME</th>
+              <th>DEPARTMENT</th>
+              <th>MOBILE</th>
+              <th>EMAIL</th>
+              <th>TAKEN</th>
+              <th>RETURNED</th>
+              <th>BROKEN</th>
+              <th>WITH STUDENT</th>
+              <th>ACTIONS</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {filteredData.length > 0 ? (
+              filteredData.map((item, index) => {
+                const stats = getStudentStats(item.id);
+
+                return (
+                  <tr key={item.id} className="border-t border-gray-200 text-sm">
+                    <td>{index + 1}</td>
+                    <td>{item.fullName}</td>
+                    <td>{item.branch}</td>
+                    <td>{item.mobile}</td>
+                    <td>{item.email}</td>
+                    <td>{stats.taken}</td>
+                    <td>{stats.returned}</td>
+                    <td>{stats.broken}</td>
+                    <td>{stats.withStudent}</td>
+
+                    <td className="py-3">
+                      <div className="flex items-center gap-3 whitespace-nowrap text-gray-600">
+                        <button
+                          onClick={() => handleEdit(item)}
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-full transition hover:bg-sky-50 hover:text-sky-600"
+                        >
+                          <FaEdit />
+                        </button>
+
+                        <button
+                          onClick={() => handleDelete(item.id)}
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-full transition hover:bg-red-50 hover:text-red-500"
+                        >
+                          <FaTrash />
+                        </button>
+
+                        <button
+                          onClick={() => handleView(item)}
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-full transition hover:bg-sky-50 hover:text-sky-600"
+                        >
+                          <FaEye />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
+            ) : (
+              <tr>
+                <td colSpan="10" className="py-6 text-center text-sm text-gray-400">
+                  No students match your current search.
                 </td>
               </tr>
-            );
-          })}
-        </tbody>
-      </table>
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
 
     {/* ✏ EDIT MODAL */}
@@ -442,7 +519,7 @@ return (
           <div className="space-y-4">
             {viewedStudentHistory.length > 0 ? (
               <div className="overflow-x-auto rounded-xl border border-sky-100">
-                <table className="w-full text-left text-sm">
+                <table className="min-w-[760px] w-full text-left text-sm">
                   <thead className="bg-sky-50 text-gray-600">
                     <tr>
                       <th className="px-4 py-3">Student Name</th>

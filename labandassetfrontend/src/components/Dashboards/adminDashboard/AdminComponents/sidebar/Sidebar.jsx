@@ -7,10 +7,13 @@ import {
   FaTachometerAlt,
   FaUserGraduate,
 } from "react-icons/fa";
+import { useTheme } from "../../../../../theme/ThemeContext";
+import { clearAuthSession } from "../../../../../utils/auth";
 
-const Sidebar = () => {
+const Sidebar = ({ onNavigate }) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { isDark } = useTheme();
   const avatarName = "AD";
   const adminAvatarFallback = `https://ui-avatars.com/api/?name=${encodeURIComponent(
     avatarName
@@ -49,15 +52,21 @@ const Sidebar = () => {
 
   const handleNavigate = (path) => {
     navigate(path);
+    onNavigate?.();
   };
 
   const logout = () => {
-    localStorage.removeItem("token");
+    clearAuthSession();
     navigate("/");
+    onNavigate?.();
   };
 
   return (
-    <div className="fixed left-0 top-0 z-40 flex h-screen w-[280px] flex-col justify-between border-r border-gray-100 bg-white p-4 shadow-lg">
+    <div
+      className={`app-sidebar flex h-full min-h-screen w-[280px] flex-col justify-between border-r p-4 shadow-lg lg:shadow-none ${
+        isDark ? "text-white" : "text-slate-900"
+      }`}
+    >
       <div>
         <div className="mb-6 flex items-center gap-3">
           <img
@@ -83,13 +92,21 @@ const Sidebar = () => {
                 onClick={() => handleNavigate(item.path)}
                 className={`flex w-full items-center gap-3 rounded-2xl p-3 text-left transition ${
                   active
-                    ? "bg-purple-100 text-purple-700 shadow-sm"
+                    ? isDark
+                      ? "bg-violet-500/15 text-violet-200 shadow-sm"
+                      : "bg-purple-100 text-purple-700 shadow-sm"
+                    : isDark
+                    ? "text-slate-300 hover:bg-white/5 hover:text-violet-200"
                     : "text-slate-600 hover:bg-purple-50 hover:text-purple-700"
                 }`}
               >
                 {React.createElement(item.icon, {
                   className: active
-                    ? "text-purple-700"
+                    ? isDark
+                      ? "text-violet-200"
+                      : "text-purple-700"
+                    : isDark
+                    ? "text-slate-400"
                     : "text-slate-500",
                 })}
                 <span className="text-sm font-medium">{item.name}</span>

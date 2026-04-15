@@ -81,10 +81,10 @@ const RegisterPage = () => {
               Create Account
             </h1>
 
-            <form onSubmit={formik.handleSubmit} className='w-full flex flex-col items-center gap-y-5'>
+            <form onSubmit={formik.handleSubmit} className='mx-auto flex w-full max-w-2xl flex-col gap-y-5'>
 
               {/* Full Name */}
-              <div className='w-full sm:w-[85%] relative'>
+              <div className='relative w-full'>
                 <input
                   type="text"
                   name="fullName"
@@ -102,7 +102,7 @@ const RegisterPage = () => {
               </div>
 
               {/* Email */}
-              <div className='w-full sm:w-[85%] relative'>
+              <div className='relative w-full'>
                 <input
                   type="email"
                   name="email"
@@ -120,10 +120,10 @@ const RegisterPage = () => {
               </div>
 
               {/* ROW FIELDS */}
-              <div className='w-full flex flex-col sm:flex-row flex-wrap justify-between gap-y-6 sm:px-4 lg:px-10'>
+              <div className='grid w-full grid-cols-1 gap-6 sm:grid-cols-2'>
 
                 {/* Mobile */}
-                <div className='w-full sm:w-[48%] relative'>
+                <div className='relative w-full'>
                   <input
                     type="tel"
                     name="mobile"
@@ -143,7 +143,7 @@ const RegisterPage = () => {
                 </div>
 
                 {/* Role */}
-                <div className='w-full sm:w-[48%] relative'>
+                <div className='relative w-full'>
                   <select
                     name="role"
                     value={formik.values.role}
@@ -163,7 +163,7 @@ const RegisterPage = () => {
                 </div>
 
                 {/* Password */}
-                <div className='w-full sm:w-[48%] relative'>
+                <div className='relative w-full'>
                   <input
                     type={showPassword ? "text" : "password"}
                     name="password"
@@ -187,7 +187,7 @@ const RegisterPage = () => {
                 </div>
 
                 {/* Confirm Password */}
-                <div className='w-full sm:w-[48%] relative'>
+                <div className='relative w-full'>
                   <input
                     type={showConfirmPassword ? "text" : "password"}
                     name="confirmPassword"
@@ -213,7 +213,7 @@ const RegisterPage = () => {
               </div>
 
               {/* Branch */}
-              <div className='w-full sm:w-[85%] relative'>
+              <div className='relative w-full'>
                 <input
                   type="text"
                   name="branch"
@@ -231,7 +231,7 @@ const RegisterPage = () => {
               </div>
 
               {/* Checkbox */}
-              <div className={`w-full sm:w-[85%] flex flex-col gap-1 text-sm ${isDark ? "text-slate-300" : "text-gray-600"}`}>
+              <div className={`flex w-full flex-col gap-1 text-sm ${isDark ? "text-slate-300" : "text-gray-600"}`}>
                 <div className='flex items-start gap-2'>
                   <input
                     type="checkbox"
@@ -248,7 +248,7 @@ const RegisterPage = () => {
               </div>
 
               {/* Links */}
-              <div className='w-full flex flex-col sm:flex-row justify-between gap-2 sm:px-4 lg:px-10 text-sm text-center sm:text-left'>
+              <div className='flex w-full flex-col justify-between gap-2 text-center text-sm sm:flex-row sm:text-left'>
                 <p className={isDark ? 'text-slate-300' : 'text-gray-500'}>
                   Already have an account? <Link className='text-blue-500 hover:underline font-medium' to='/'> Sign in </Link>
                 </p>
@@ -257,7 +257,7 @@ const RegisterPage = () => {
               {/* Button */}
               <button
                 type="submit"
-                className='w-full sm:w-[60%] lg:w-[55%] h-11 bg-gradient-to-r from-blue-500 to-cyan-400 text-white rounded-full font-semibold tracking-wide shadow-md hover:scale-105 hover:shadow-lg transition-all duration-300'
+                className='h-11 w-full rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 font-semibold tracking-wide text-white shadow-md transition-all duration-300 hover:scale-[1.02] hover:shadow-lg sm:w-auto sm:min-w-[220px] sm:self-center'
               >
                 Register
               </button>

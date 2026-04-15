@@ -69,6 +69,7 @@ const AdminDbHomeLive = () => {
   const [equipments, setEquipments] = useState([]);
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [isCompactLayout, setIsCompactLayout] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -107,6 +108,29 @@ const AdminDbHomeLive = () => {
     return () => {
       isMounted = false;
       clearInterval(intervalId);
+    };
+  }, []);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 767px)");
+    const syncLayout = (event) => {
+      setIsCompactLayout(event.matches);
+    };
+
+    syncLayout(mediaQuery);
+
+    if (mediaQuery.addEventListener) {
+      mediaQuery.addEventListener("change", syncLayout);
+    } else {
+      mediaQuery.addListener(syncLayout);
+    }
+
+    return () => {
+      if (mediaQuery.removeEventListener) {
+        mediaQuery.removeEventListener("change", syncLayout);
+      } else {
+        mediaQuery.removeListener(syncLayout);
+      }
     };
   }, []);
 
@@ -191,6 +215,7 @@ const AdminDbHomeLive = () => {
   const barOptions = {
     responsive: true,
     maintainAspectRatio: false,
+    indexAxis: isCompactLayout ? "y" : "x",
     plugins: {
       legend: {
         display: false,
@@ -199,11 +224,14 @@ const AdminDbHomeLive = () => {
     scales: {
       x: {
         ticks: {
-          color: "#cbd5e1",
           color: isDark ? "#cbd5e1" : "#475569",
+          precision: 0,
         },
         grid: {
-          display: false,
+          display: isCompactLayout,
+          color: isDark
+            ? "rgba(148, 163, 184, 0.15)"
+            : "rgba(148, 163, 184, 0.18)",
         },
       },
       y: {
@@ -212,7 +240,12 @@ const AdminDbHomeLive = () => {
           color: isDark ? "#cbd5e1" : "#475569",
           precision: 0,
         },
-        grid: { color: isDark ? "rgba(148, 163, 184, 0.15)" : "rgba(148, 163, 184, 0.18)" },
+        grid: {
+          color: isDark
+            ? "rgba(148, 163, 184, 0.15)"
+            : "rgba(148, 163, 184, 0.18)",
+          display: !isCompactLayout,
+        },
       },
     },
   };
@@ -345,7 +378,7 @@ const AdminDbHomeLive = () => {
 
   return (
     <div className={`app-page min-h-screen p-4 sm:p-6 ${isDark ? "text-white" : "text-gray-800"}`}>
-      <h1 className="mb-2 text-3xl font-bold">Dashboard</h1>
+      <h1 className="mb-2 text-2xl font-bold sm:text-3xl">Dashboard</h1>
       <p className="mb-6 text-gray-400">
         Admin overview with live student, faculty, asset, and request data.
       </p>
@@ -384,7 +417,7 @@ const AdminDbHomeLive = () => {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45 }}
-            className="h-[360px]"
+            className="h-[320px] sm:h-[360px]"
           >
             {topDemandedComponents.length > 0 ? (
               <Bar data={barData} options={barOptions} />
@@ -406,7 +439,7 @@ const AdminDbHomeLive = () => {
             initial={{ opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5, delay: 0.1 }}
-            className="h-[360px]"
+            className="h-[320px] sm:h-[360px]"
           >
             {assetDistribution.taken > 0 ||
             assetDistribution.returned > 0 ||
@@ -428,8 +461,56 @@ const AdminDbHomeLive = () => {
       <div className="app-card rounded-2xl p-5">
         <h2 className="mb-4 text-lg font-semibold">Recent Request Activity</h2>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left">
+        <div className="space-y-3 md:hidden">
+          {recentRequests.length > 0 ? (
+            recentRequests.map((request) => (
+              <div
+                key={request.id}
+                className="app-card-soft rounded-2xl p-4"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="font-semibold text-slate-800">
+                      {getStudentName(request)}
+                    </p>
+                    <p className="mt-1 text-sm text-slate-500">
+                      {request.equipmentName || "Equipment"}
+                    </p>
+                  </div>
+                  <span
+                    className={`rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${getStatusColor(
+                      request.status
+                    )}`}
+                  >
+                    {request.status || "unknown"}
+                  </span>
+                </div>
+
+                <div className="mt-3 grid gap-2 text-sm text-slate-500">
+                  <p>
+                    Department:{" "}
+                    {getFacultyDepartment(facultyById[request.facultyId])}
+                  </p>
+                  <p>
+                    Date:{" "}
+                    {formatDate(
+                      request.returnUpdatedAt ||
+                        request.respondedAt ||
+                        request.requestedAt
+                    )}
+                  </p>
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className="rounded-xl border border-dashed border-slate-700 px-4 py-6 text-center text-sm text-slate-400">
+              No request activity available yet.
+            </div>
+          )}
+        </div>
+
+        <div className="hidden overflow-x-auto md:block">
+          <table className="min-w-[700px] w-full text-left">
             <thead>
               <tr className="text-sm text-gray-400">
                 <th className="pb-3">Student</th>
