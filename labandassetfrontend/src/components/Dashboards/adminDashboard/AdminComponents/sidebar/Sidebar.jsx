@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import axios from "axios";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   FaChalkboardTeacher,
@@ -14,6 +15,7 @@ const Sidebar = ({ onNavigate }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { isDark } = useTheme();
+  const [pendingFacultyCount, setPendingFacultyCount] = useState(0);
   const avatarName = "AD";
   const adminAvatarFallback = `https://ui-avatars.com/api/?name=${encodeURIComponent(
     avatarName
@@ -60,6 +62,36 @@ const Sidebar = ({ onNavigate }) => {
     navigate("/");
     onNavigate?.();
   };
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchPendingFacultyCount = async () => {
+      try {
+        const usersRes = await axios.get("http://localhost:5000/users");
+        const users = Array.isArray(usersRes.data) ? usersRes.data : [];
+        const pendingFaculty = users.filter(
+          (user) => user.role === "faculty" && user.status === "pending"
+        );
+
+        if (isMounted) {
+          setPendingFacultyCount(pendingFaculty.length);
+        }
+      } catch (error) {
+        if (isMounted) {
+          setPendingFacultyCount(0);
+        }
+      }
+    };
+
+    fetchPendingFacultyCount();
+    const intervalId = setInterval(fetchPendingFacultyCount, 5000);
+
+    return () => {
+      isMounted = false;
+      clearInterval(intervalId);
+    };
+  }, []);
 
   return (
     <div
@@ -110,6 +142,11 @@ const Sidebar = ({ onNavigate }) => {
                     : "text-slate-500",
                 })}
                 <span className="text-sm font-medium">{item.name}</span>
+                {item.name === "Faculty Data" && pendingFacultyCount > 0 ? (
+                  <span className="ml-auto flex h-5 min-w-[20px] items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-semibold text-white">
+                    {pendingFacultyCount}
+                  </span>
+                ) : null}
               </button>
             );
           })}

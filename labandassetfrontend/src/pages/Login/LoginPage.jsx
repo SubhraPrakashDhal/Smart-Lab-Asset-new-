@@ -12,7 +12,6 @@ import {
   clearAuthSession,
   getAuthToken,
   getDefaultDashboardRoute,
-  getUserRole,
   setAuthSession,
 } from '../../utils/auth'
 
@@ -30,17 +29,10 @@ const LoginPage = () => {
       return
     }
 
-    const storedRole = getUserRole()
-
-    if (storedRole) {
-      navigate(getDefaultDashboardRoute(storedRole), { replace: true })
-      return
-    }
-
     const id = token.split("_")[1]
 
     if (id === "admin") {
-      setAuthSession({ token, role: "admin" })
+      setAuthSession({ token, role: "admin", status: "approved" })
       navigate("/admin-dashboard", { replace: true })
       return
     }
@@ -54,7 +46,12 @@ const LoginPage = () => {
           return
         }
 
-        setAuthSession({ token, role: user.role })
+        if (user.role === "faculty" && user.status !== "approved") {
+          clearAuthSession()
+          return
+        }
+
+        setAuthSession({ token, role: user.role, status: user.status || "approved" })
         navigate(getDefaultDashboardRoute(user.role), { replace: true })
       })
       .catch(() => {
@@ -93,7 +90,7 @@ const LoginPage = () => {
         ) {
           const token = `jwt_admin`
 
-          setAuthSession({ token, role: "admin" })
+          setAuthSession({ token, role: "admin", status: "approved" })
 
           toast.success("Admin login successful 👑")
 
@@ -118,8 +115,14 @@ const LoginPage = () => {
           return
         }
 
+        if (user.role === "faculty" && user.status !== "approved") {
+          clearAuthSession()
+          toast.error("Your account is not approved yet")
+          return
+        }
+
         const token = `jwt_${user.id}`
-        setAuthSession({ token, role: user.role })
+        setAuthSession({ token, role: user.role, status: user.status || "approved" })
 
         toast.success("Login successful 🎉")
 

@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { FaEdit, FaEye, FaEyeSlash, FaTrash } from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { useTheme } from "../../../../theme/ThemeContext";
+import { MdOutlineAddTask } from "react-icons/md";
+import { IoAdd } from "react-icons/io5";
 
 const getFacultyName = (item) => item?.name || item?.fullName || "";
 const getFacultyDepartment = (item) =>
@@ -16,12 +19,15 @@ const initialFormData = {
   password: "",
   labNo: "",
   mobile: "",
+  status: "approved",
 };
 
 const FacultyDataLive = () => {
   const { isDark } = useTheme();
+  const navigate = useNavigate();
   const [allUsers, setAllUsers] = useState([]);
   const [faculty, setFaculty] = useState([]);
+  const [pendingFacultyCount, setPendingFacultyCount] = useState(0);
   const [equipmentCountByFaculty, setEquipmentCountByFaculty] = useState({});
   const [search, setSearch] = useState("");
   const [departmentFilter, setDepartmentFilter] = useState("all");
@@ -37,10 +43,16 @@ const FacultyDataLive = () => {
         axios.get("http://localhost:5000/equipments"),
       ]);
 
-      const facultyOnly = Array.isArray(usersRes.data)
-        ? usersRes.data.filter((user) => user.role === "faculty")
-        : [];
       const allUsersList = Array.isArray(usersRes.data) ? usersRes.data : [];
+      const facultyOnly = allUsersList.filter(
+        (user) =>
+          user.role === "faculty" &&
+          user.status !== "pending" &&
+          user.status !== "rejected"
+      );
+      const pendingFaculty = allUsersList.filter(
+        (user) => user.role === "faculty" && user.status === "pending"
+      );
       const nextEquipmentCountByFaculty = Array.isArray(equipmentsRes.data)
         ? equipmentsRes.data.reduce((acc, equipment) => {
             if (equipment?.facultyId) {
@@ -53,11 +65,13 @@ const FacultyDataLive = () => {
 
       setAllUsers(allUsersList);
       setFaculty(facultyOnly);
+      setPendingFacultyCount(pendingFaculty.length);
       setEquipmentCountByFaculty(nextEquipmentCountByFaculty);
     } catch (error) {
       console.error("Fetch faculty failed:", error);
       setAllUsers([]);
       setFaculty([]);
+      setPendingFacultyCount(0);
       setEquipmentCountByFaculty({});
     }
   };
@@ -92,6 +106,7 @@ const FacultyDataLive = () => {
       mobile: normalizedMobile,
       password: normalizedPassword,
       role: "faculty",
+      status: formData.status || "approved",
     };
   };
 
@@ -164,6 +179,7 @@ const FacultyDataLive = () => {
       password: item.password || "",
       labNo: item.labNo || "",
       mobile: item.mobile || "",
+      status: item.status || "approved",
     });
 
     setIsEdit(true);
@@ -240,12 +256,28 @@ const FacultyDataLive = () => {
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-semibold">Faculty Data</h1>
 
-        <button
-          onClick={openAddModal}
-          className="rounded-lg bg-purple-500 px-4 py-2 text-white"
-        >
-          + Add Faculty
-        </button>
+        <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={() => navigate("/admin-dashboard/faculty-requests")}
+            className="relative rounded-lg bg-amber-500 px-4 py-2 flex items-center gap-2 font-medium text-white transition hover:bg-amber-600"
+          >
+            <MdOutlineAddTask size={20} /> Requests
+            {pendingFacultyCount > 0 ? (
+              <span className="absolute -right-2 -top-2 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-semibold text-white shadow-md">
+                {pendingFacultyCount}
+              </span>
+            ) : null}
+          </button>
+
+          <button
+            type="button"
+            onClick={openAddModal}
+            className="rounded-lg flex items-center gap-1 bg-purple-500 px-4 py-2 text-white"
+          >
+            <IoAdd size={20} /> Add Faculty
+          </button>
+        </div>
       </div>
 
       <div className="mb-5 flex flex-col gap-3 md:flex-row">

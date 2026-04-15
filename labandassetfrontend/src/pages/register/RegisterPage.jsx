@@ -29,7 +29,9 @@ const RegisterPage = () => {
     validationSchema: Yup.object({
       fullName: Yup.string().required('Full name is required'),
       email: Yup.string().email('Invalid email format').required('Email is required'),
-      mobile: Yup.string().matches(/^[0-9]{10}$/, 'Mobile must be 10 digits').required('Mobile number is required'),
+      mobile: Yup.string()
+        .matches(/^[6-9][0-9]{9}$/, 'Mobile must start with 6, 7, 8, or 9 and be 10 digits')
+        .required('Mobile number is required'),
       role: Yup.string().required('Please select a role'),
       password: Yup.string()
         .min(6, 'Minimum 6 characters required')
@@ -46,7 +48,21 @@ const RegisterPage = () => {
     onSubmit: async (values, { resetForm }) => {
       try {
         const { confirmPassword, ...dataToSend } = values
-        await axios.post('http://localhost:5000/users', dataToSend)
+        const isFacultyRegistration = dataToSend.role === "faculty"
+        const payload = {
+          ...dataToSend,
+          ...(isFacultyRegistration
+            ? {
+                name: dataToSend.fullName,
+                department: dataToSend.branch,
+                status: "pending",
+              }
+            : {
+                status: "approved",
+              }),
+        }
+
+        await axios.post('http://localhost:5000/users', payload)
         toast.success("Registered Successfully 🎉")
         resetForm()
         setTimeout(() => {

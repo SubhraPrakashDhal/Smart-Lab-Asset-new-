@@ -9,6 +9,7 @@ import AdminDashboard from "../components/Dashboards/adminDashboard/AdminDashboa
 import PrivateRouting from "../Privaterouting/PrivateRouting";
 import AdminDbHomeLive from "../components/Dashboards/adminDashboard/AdminComponents/AdminDbHomeLive";
 import FacultyDataLive from "../components/Dashboards/adminDashboard/AdminComponents/FacultyDataLive";
+import FacultyRequestReg from "../components/Dashboards/adminDashboard/AdminComponents/FacultyRequestReg";
 import StudentDataLive from "../components/Dashboards/adminDashboard/AdminComponents/StudentDataLive";
 import AdminSettingsPage from "../components/Dashboards/adminDashboard/AdminComponents/AdminSettingsPage";
 import FacultyDbHomeLive from "../components/Dashboards/FacultyDashboard/FacultyComponents/FacultyDbHomeLive";
@@ -117,6 +118,10 @@ export const routes = createBrowserRouter([
                     {
                         path: "faculty",
                         element: <FacultyDataLive/>
+                    },
+                    {
+                        path: "faculty-requests",
+                        element: <FacultyRequestReg/>
                     },
                     {
                         path: "students",

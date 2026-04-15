@@ -21,6 +21,7 @@
       "mobile": "7778889996",
       "fullName": "Ganesh",
       "branch": "ECE",
+      "status": "approved",
       "role": "faculty"
     },
     {
@@ -31,6 +32,7 @@
       "password": "Biranchi@123",
       "labNo": "3",
       "mobile": "567899876",
+      "status": "approved",
       "products": [],
       "students": 0,
       "role": "faculty"
